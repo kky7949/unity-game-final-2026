@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
+/// <summary>실행 씬에 넣기 전에 Unity가 모델, 재질, 애니메이션, 음원을 읽었는지 검사한다.</summary>
 internal static class AssetImportVerification
 {
     private const string ReportPath = "Temp/AssetImportVerification.txt";
@@ -59,6 +60,7 @@ internal static class AssetImportVerification
             .SelectMany(renderer => renderer.sharedMaterials).Where(material => material != null).Distinct().ToArray();
         var textures = materials.Where(material => material.HasProperty("_MainTex") && material.mainTexture != null)
             .Select(material => material.mainTexture.name).Distinct().ToArray();
+        // 편집기에서 자동 생성한 미리보기 클립은 실제 재생 애니메이션으로 세지 않는다.
         var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
             .Where(clip => !clip.name.StartsWith("__preview__", StringComparison.Ordinal) && clip.length > 0)
             .Select(clip => clip.name).ToArray();
